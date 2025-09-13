@@ -1,0 +1,60 @@
+{
+    circulardep_breaker: {
+        "packages": ["media-libs/freetype"],
+        "use": "-harfbuzz"
+    },
+
+    packages: [
+        "genpack/paravirt",
+        "www-servers/apache",
+
+        // packages which binary distributed PHP depends on
+        "dev-libs/libpcre",
+        "dev-libs/openssl-compat",
+        "net-misc/curl",
+        "media-libs/t1lib",
+        "media-libs/freetype",
+        "media-libs/fontconfig",
+        "dev-libs/fribidi",
+        "sys-libs/talloc",
+        "net-libs/gnutls",
+        "sys-libs/tdb",
+        "app-crypt/mit-krb5",
+        "app-crypt/mcrypt",
+        "dev-libs/libedit",
+        "media-libs/libaom",
+        "dev-libs/libzip",
+        "net-nds/openldap",
+        "dev-libs/jansson",
+        "x11-libs/libXpm",
+        "media-libs/tiff-compat",
+        "media-libs/libjpeg-turbo",
+        "media-libs/libwebp",
+        "media-libs/harfbuzz",
+    ],
+
+    buildtime_packages: [
+        "app-arch/rpm2targz",
+        "dev-util/patchelf",
+    ],
+
+    use: {
+        // php-fpm needs FastCGI proxy support in Apache. binary distributed mod_php is not compatible with this system.
+        "www-servers/apache": "APACHE2_MODULES: proxy proxy_fcgi"
+    },
+
+    setup_commands: [
+        // Disable SSL in Apache as it needs additional configuration
+        "sed -i 's/-D SSL //' /etc/conf.d/apache2",
+        // Create a simple PHP info page
+        "mkdir -p /var/www/localhost/htdocs && echo '<?php phpinfo();?>' > /var/www/localhost/htdocs/index.php",
+        // Customize php.ini settings
+        "sed -i 's/^;date\\.timezone =.*/date.timezone=Asia\\/Tokyo/' /etc/opt/remi/php56/php.ini",
+        "sed -i 's/^post_max_size =.*/post_max_size=128M/' /etc/opt/remi/php56/php.ini",
+        "sed -i 's/^upload_max_filesize =.*/upload_max_filesize=128M/' /etc/opt/remi/php56/php.ini",
+    ],
+
+    services: ["apache2","php56-php-fpm"]
+}
+// vm run --hostfwd=tcp::3000-:80 php56-$(uname -m).squashfs
+// http://localhost:3000
