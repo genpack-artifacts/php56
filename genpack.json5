@@ -1,9 +1,4 @@
 {
-    circulardep_breaker: {
-        "packages": ["media-libs/freetype"],
-        "use": "-harfbuzz"
-    },
-
     packages: [
         "genpack/paravirt",
         "www-servers/apache",
